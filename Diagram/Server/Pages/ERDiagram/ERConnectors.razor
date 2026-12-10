@@ -1,0 +1,64 @@
+﻿@page "/ERConnectors"
+
+@using Syncfusion.Blazor.Diagram
+
+<SfDiagramComponent Height="600px" Width="100%" Nodes="@nodes" Connectors="@connectors">
+</SfDiagramComponent>
+
+@code {
+    private DiagramObjectCollection<Node> nodes = new DiagramObjectCollection<Node>();
+    private DiagramObjectCollection<Connector> connectors = new DiagramObjectCollection<Connector>();
+
+    protected override void OnInitialized()
+    {
+        nodes.Add(new Node()
+        {
+            ID = "Customer",
+            OffsetX = 200,
+            OffsetY = 200,
+            Width = 240,
+            Shape = new ERShape()
+            {
+                Header = new ERHeader() { Annotation = new ShapeAnnotation() { Content = "Customer" } },
+                Fields = new DiagramObjectCollection<ERField>()
+                {
+                    new ERField() { ID = "customerId", Name = "CustomerID", DataType = "INT", IsPrimaryKey = true }
+                }
+            }
+        });
+
+        nodes.Add(new Node()
+        {
+            ID = "Order",
+            OffsetX = 600,
+            OffsetY = 350,
+            Width = 240,
+            Shape = new ERShape()
+            {
+                Header = new ERHeader() { Annotation = new ShapeAnnotation() { Content = "Order" } },
+                Fields = new DiagramObjectCollection<ERField>()
+                {
+                    new ERField() { ID = "orderId", Name = "OrderID", DataType = "INT", IsPrimaryKey = true },
+                    new ERField() { ID = "customerRef", Name = "CustomerID", DataType = "INT", IsForeignKey = true }
+                }
+            }
+        });
+
+        connectors.Add(new Connector()
+        {
+            ID = "customerOrder",
+            SourceID = "Customer",
+            TargetID = "Order",
+            Type = ConnectorSegmentType.Orthogonal,
+            Shape = new ERConnectorShape()
+            {
+                RelationshipType = ERRelationshipType.NonIdentifying,
+                Multiplicity = new ERMultiplicity()
+                {
+                    Source = ERMultiplicityType.One,
+                    Target = ERMultiplicityType.ZeroOrMany
+                }
+            }
+        });
+    }
+}

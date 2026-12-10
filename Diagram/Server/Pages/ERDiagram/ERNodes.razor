@@ -1,0 +1,52 @@
+﻿@page "/ERNodes"
+
+@using Syncfusion.Blazor.Diagram
+
+<SfDiagramComponent @ref="diagram" Height="600px" Width="100%" Nodes="@nodes">
+</SfDiagramComponent>
+
+@code {
+    private SfDiagramComponent? diagram;
+    private DiagramObjectCollection<Node> nodes = new DiagramObjectCollection<Node>();
+
+    protected override void OnInitialized()
+    {
+        nodes.Add(new Node()
+        {
+            ID = "Customer",
+            OffsetX = 250,
+            OffsetY = 200,
+            Shape = new ERShape()
+            {
+                Header = new ERHeader()
+                {
+                    Annotation = new ShapeAnnotation() { Content = "Customer" }
+                },
+                Fields = new DiagramObjectCollection<ERField>()
+                {
+                    new ERField()
+                    {
+                        ID = "customerId",
+                        Name = "CustomerID",
+                        DataType = "INT",
+                        IsPrimaryKey = true,
+                        Constraints = ERFieldConstraints.NotNull
+                    },
+                    new ERField()
+                    {
+                        ID = "email",
+                        Name = "Email",
+                        DataType = "VARCHAR(255)",
+                        Constraints = ERFieldConstraints.NotNull | ERFieldConstraints.Unique
+                    },
+                    new ERField()
+                    {
+                        ID = "name",
+                        Name = "Name",
+                        DataType = "VARCHAR(100)"
+                    }
+                }
+            }
+        });
+    }
+}

@@ -1,0 +1,74 @@
+﻿@page "/ERCollectionChangeEvent"
+
+@using Syncfusion.Blazor.Diagram
+
+<button class="e-btn" @onclick="AddField">Add field</button>
+<button class="e-btn" @onclick="RemoveLastField">Remove last field</button>
+<button class="e-btn" @onclick="MoveLastFieldToTop">Move last field to top</button>
+<p>Last event: @log</p>
+
+<SfDiagramComponent @ref="diagram" Height="560px" Width="100%" Nodes="@nodes"
+                    CollectionChanging="OnChanging" CollectionChanged="OnChanged">
+</SfDiagramComponent>
+
+@code {
+    private SfDiagramComponent? diagram;
+    private DiagramObjectCollection<Node> nodes = new DiagramObjectCollection<Node>();
+    private string log = "none";
+    private int counter = 1;
+
+    protected override void OnInitialized()
+    {
+        nodes.Add(new Node()
+        {
+            ID = "Customer",
+            OffsetX = 250,
+            OffsetY = 200,
+            Width = 240,
+            Shape = new ERShape()
+            {
+                Header = new ERHeader() { Annotation = new ShapeAnnotation() { Content = "Customer" } },
+                Fields = new DiagramObjectCollection<ERField>()
+                {
+                    new ERField() { ID = "customerId", Name = "CustomerID", DataType = "INT", IsPrimaryKey = true },
+                    new ERField() { ID = "name", Name = "Name", DataType = "VARCHAR(100)" }
+                }
+            }
+        });
+    }
+
+    private ERShape? CustomerShape => nodes.FirstOrDefault(n => n.ID == "Customer")?.Shape as ERShape;
+
+    private void AddField()
+    {
+        CustomerShape?.Fields.Add(new ERField() { Name = "Field" + counter++, DataType = "TEXT" });
+    }
+
+    private void RemoveLastField()
+    {
+        if (CustomerShape is { Fields.Count: > 0 } shape) shape.Fields.RemoveAt(shape.Fields.Count - 1);
+    }
+
+    private void MoveLastFieldToTop()
+    {
+        if (CustomerShape is { Fields.Count: > 1 } shape) shape.Fields.Move(shape.Fields.Count - 1, 0);
+    }
+
+    private void OnChanging(CollectionChangingEventArgs args)
+    {
+        if (args.Element is Node { Shape: ERShape shape } && shape.Fields.Count > 0)
+        {
+            // The latest field is the last item of Fields. For an Add, it is the new field.
+            ERField latest = shape.Fields[shape.Fields.Count - 1];
+            latest.TextStyle = new TextStyle() { Color = "red", Bold = true };
+        }
+    }
+
+    private void OnChanged(CollectionChangedEventArgs args)
+    {
+        if (args.Element is Node { Shape: ERShape shape })
+        {
+            log = $"CollectionChanged: {args.Action} ({shape.Fields.Count} fields)";
+        }
+    }
+}
